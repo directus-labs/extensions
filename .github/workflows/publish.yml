@@ -1,7 +1,16 @@
 name: Publish
 
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      archived:
+        description: Publish a final README-only release of each archived extension instead
+        type: boolean
+        default: false
+      dry_run:
+        description: With archived, only list what would be published
+        type: boolean
+        default: true
 
 permissions:
   id-token: write
@@ -10,6 +19,7 @@ permissions:
 jobs:
   publish:
     name: Publish Packages
+    if: ${{ !inputs.archived }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -28,3 +38,25 @@ jobs:
           pnpm --filter "./packages/*" --recursive publish \
             --access=public \
             --no-git-checks
+
+  publish-archived:
+    name: Publish Archived READMEs
+    if: ${{ inputs.archived }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+          registry-url: https://registry.npmjs.org
+
+      - name: Update npm
+        run: npm install -g npm@latest
+
+      - name: Publish archived READMEs to NPM
+        env:
+          NPM_CONFIG_PROVENANCE: true
+        run: node scripts/publish-archived.js ${{ inputs.dry_run && '--dry-run' || '' }}
