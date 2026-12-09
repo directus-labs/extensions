@@ -1,0 +1,53 @@
+{
+	"name": "directus-extension-shares",
+	"description": "Share individual items with people who don't have a Directus account â€” a drop-in replacement for the removed core Shares feature.",
+	"version": "1.0.0",
+	"type": "module",
+	"license": "MIT",
+	"keywords": [
+		"directus",
+		"directus-extension",
+		"directus-extension-bundle"
+	],
+	"directus:extension": {
+		"type": "bundle",
+		"path": {
+			"app": "dist/app.js",
+			"api": "dist/api.js"
+		},
+		"entries": [
+			{
+				"type": "endpoint",
+				"name": "share",
+				"source": "src/endpoint/index.ts"
+			},
+			{
+				"type": "hook",
+				"name": "shares-lifecycle",
+				"source": "src/hook/index.ts"
+			},
+			{
+				"type": "interface",
+				"name": "share-manager",
+				"source": "src/interface/index.ts"
+			}
+		],
+		"host": "^10.10.0"
+	},
+	"scripts": {
+		"build": "directus-extension build",
+		"dev": "directus-extension build -w --no-minify",
+		"link": "directus-extension link",
+		"typecheck": "vue-tsc --noEmit",
+		"test": "vitest run"
+	},
+	"devDependencies": {
+		"@directus/extensions-sdk": "^18.0.0",
+		"@types/express": "^4.17.21",
+		"@types/node": "^22.0.0",
+		"typescript": "^5.6.0",
+		"vitest": "^5.1.2",
+		"vue": "^3.5.0",
+		"vue-tsc": "^2.1.0"
+	}
+}
